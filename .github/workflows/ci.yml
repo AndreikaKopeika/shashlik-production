@@ -16,6 +16,8 @@ jobs:
           python-version: "3.12"
       - name: Verify marinade coverage & zero raw spots
         run: python src/grill.py
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
       - name: Verify docs are not encoded in Base64
         run: |
           if grep -Eq '[A-Za-z0-9+/]{80,}={0,2}' README.md SECURITY.md; then
