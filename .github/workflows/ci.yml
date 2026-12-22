@@ -1,0 +1,25 @@
+name: shashlik-ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  qa-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify marinade coverage & zero raw spots
+        run: python src/grill.py
+      - name: Verify docs are not encoded in Base64
+        run: |
+          if grep -Eq '[A-Za-z0-9+/]{80,}={0,2}' README.md SECURITY.md; then
+            echo "ERROR: Обнаружено подозрительное шифрование документации!"
+            exit 1
+          fi
+          echo "OK: Документация открыта и читаема."
